@@ -16,9 +16,42 @@ It demonstrates a realistic workflow: **PLAN (Jira) → CODE (Git/VS Code) → B
 
 ```bash
 npm ci              # Node.js >=20.19.0 (CI uses Node 20)
+cp .env.example .env # then put your MongoDB Atlas URI in MONGO_URI
+npm run seed         # optional: inserts the default categories
 npm run dev          # http://localhost:3000
 npm test -- --coverage
 ```
+
+On start the terminal shows:
+
+```
+Connected to MongoDB: peopleram
+API running at http://localhost:3000
+```
+
+---
+
+## Database (Lab 7)
+
+The API uses **MongoDB Atlas** through **Mongoose**. `src/db/mongo.js` opens the connection from `MONGO_URI` (in `.env`, never committed; see `.env.example`), and `src/index.js` only starts listening once the database is connected.
+
+To inspect the cloud database:
+
+```bash
+mongosh "<your_full_connection_uri>"
+```
+
+```
+show collections
+db.Categories.find().pretty()
+db.Categories.countDocuments()
+```
+
+Entities migrated to MongoDB follow the MVC layout: `src/models/<entity>.model.js` (Mongoose schema), `src/controllers/<entity>.controller.js` (logic), `src/routes/auto/<entity>.route.js` (endpoints only).
+
+| Entity | Collection | Middleware / query helpers |
+|---|---|---|
+| Categories | `Categories` | `pre('validate')` trims `name` and stores a lower-case `name_key` (unique among active categories); `.active()`, `.byUsage(usage)` |
 
 Open `coverage/index.html` for a visual coverage report (locally).
 
@@ -48,7 +81,7 @@ Open `coverage/index.html` for a visual coverage report (locally).
 
 ### PeopleRam CRUD (Lab 6)
 
-Each entity exposes the five CRUD routes below. Data is kept in memory and resets when the server restarts.
+Each entity exposes the five CRUD routes below. Categories are stored in MongoDB (Lab 7); the other entities are still kept in memory and reset when the server restarts.
 
 | Action | Method | Route |
 |---|---|---|
@@ -61,7 +94,7 @@ Each entity exposes the five CRUD routes below. Data is kept in memory and reset
 | Entity | Route | Fields | Notes |
 |---|---|---|---|
 | Products | `/api/products` | `category_id`, `name`, `brand`, `description`, `sku`, `price`, `stock`, `low_stock_threshold`, `purchase_limit` | Filters `?category_id=&brand=&inStock=true`; computed `availability`; soft delete |
-| Categories | `/api/categories` | `name` (unique), `usage` (`desktop`, `laptop`, `gaming`), `description` | 409 on duplicate name; soft delete |
+| Categories | `/api/categories` | `name` (unique, case-insensitive), `usage` (`desktop`, `laptop`, `gaming`), `description` | MongoDB `_id`; filter `?usage=`; 409 on duplicate name; soft delete |
 | Orders | `/api/orders` | `status`, `deliveryMethod`, `items[]`, `total` | `status`: pending, processing, shipped, delivered, cancelled |
 | Machine models | `/api/machine-models` | `brand`, `model`, `machine_type`, `ddr_generation`, `form_factor`, `slots`, `max_capacity_gb`, `max_speed_mhz` | Base for the RAM compatibility tool |
 
@@ -75,6 +108,7 @@ Routes are **auto-mounted** from `src/routes/auto/*.route.js` so each student ca
 
 - **Integration tests** (Supertest) target HTTP endpoints in `test/*.test.js`.
 - **Unit tests** target internal logic in `test/unit/*.test.js`.
+- **Database integration tests** in `test/integration/*.test.js` go through Express, the controller, the Mongoose model and a real MongoDB started in memory by `mongodb-memory-server`, so they run the same way locally and in CI without Atlas credentials.
 
 Coverage thresholds are enforced by `vitest.config.js`: lines, functions and statements ≥80%, branches ≥70%, for every source file and for the aggregate. All `src/**/*.js` files are included, including the server entrypoint.
 
@@ -112,12 +146,19 @@ A workflow is included at `.github/workflows/ci.yml` that runs on pushes and PRs
 ```
 src/
   app.js          # Express app (auto-mount + global error handler)
-  index.js        # server entry (not used by tests)
-  routes/auto/    # students add *.route.js files here
+  index.js        # server entry: connects to MongoDB, then listens
+  db/             # MongoDB connection (mongo.js) and seed data
+  models/         # Mongoose schemas and models
+  controllers/    # business logic called by the routes
+  routes/auto/    # students add *.route.js files here (endpoints only)
   utils/          # small testable helpers
+scripts/
+  seed-categories.js  # npm run seed
 test/
-  *.test.js       # integration (HTTP) tests
-  unit/*.test.js  # pure unit tests
+  *.test.js              # HTTP tests
+  integration/*.test.js  # API + MongoDB (in-memory server, no Atlas needed)
+  unit/*.test.js         # pure unit tests
+  helpers/, fixtures/    # test utilities
 ```
 
 ---
@@ -128,5 +169,6 @@ test/
 - `npm test` – run all tests (Vitest)
 - `npm test -- --coverage` – with coverage
 - `npm run lint` – ESLint check
+- `npm run seed` – insert the default categories into the database from `MONGO_URI`
 
 Enjoy the lab!
