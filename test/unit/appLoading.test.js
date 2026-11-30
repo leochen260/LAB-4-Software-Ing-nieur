@@ -1,55 +1,49 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
-import express from 'express'
 import request from 'supertest'
 
-async function loadApp ({ exists, files = [], module }) {
+// app.js joins each file name to src/routes/auto, so this prefix points to test/fixtures/routes.
+const FIXTURES = '../../../test/fixtures/routes/'
+
+async function loadApp ({ exists, files = [] }) {
   vi.resetModules()
+  const readdirSync = vi.fn(() => files)
   vi.doMock('node:fs', () => ({
     default: {
       existsSync: vi.fn(() => exists),
-      readdirSync: vi.fn(() => files)
+      readdirSync
     }
   }))
-  const load = vi.fn(() => module)
-  vi.doMock('node:module', () => ({ createRequire: () => load }))
   const { default: app } = await import('../../src/app.js')
-  return { app, load }
+  return { app, readdirSync }
 }
 
 afterEach(() => {
   vi.doUnmock('node:fs')
-  vi.doUnmock('node:module')
   vi.resetModules()
 })
 
 describe('automatic route discovery', () => {
   it('keeps base routes available when the optional route directory is absent', async () => {
-    const { app, load } = await loadApp({ exists: false })
+    const { app, readdirSync } = await loadApp({ exists: false })
     expect((await request(app).get('/health')).text).toBe('OK')
     expect((await request(app).get('/version')).status).toBe(404)
-    expect(load).not.toHaveBeenCalled()
+    expect(readdirSync).not.toHaveBeenCalled()
   })
 
-  it('loads CommonJS router exports and ignores non-route files', async () => {
-    const router = express.Router()
-    router.get('/fixture', (_req, res) => res.json({ mounted: true }))
-    const { app, load } = await loadApp({
+  it('loads router default exports and ignores non-route files', async () => {
+    const { app } = await loadApp({
       exists: true,
-      files: ['fixture.route.js', 'README.md'],
-      module: router
+      files: [`${FIXTURES}fixture.route.js`, 'README.md']
     })
     const res = await request(app).get('/fixture')
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ mounted: true })
-    expect(load).toHaveBeenCalledTimes(1)
-    expect(load).toHaveBeenCalledWith(expect.stringMatching(/fixture\.route\.js$/))
   })
 
   it('skips a disabled route module without breaking the application', async () => {
     const { app } = await loadApp({
       exists: true,
-      files: ['disabled.route.js'],
-      module: false
+      files: [`${FIXTURES}disabled.route.js`]
     })
     expect((await request(app).get('/health')).status).toBe(200)
     expect((await request(app).get('/disabled')).status).toBe(404)
