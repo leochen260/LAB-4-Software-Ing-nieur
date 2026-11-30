@@ -25,8 +25,12 @@ Open `coverage/index.html` for the per-file HTML report. `coverage/coverage-summ
 | Patients | `test/patients.test.js`, `test/patients.route.test.js` | GET returns 200 and an array; POST returns 201 with an id; missing/invalid name or age returns 400 |
 | Status (DEVOPS-4) | `test/unit/status.test.js` | Warming-up below 60s, healthy from 60s to below 3600s, steady from 3600s; invalid inputs rejected |
 | Base HTTP routes | `test/health.test.js`, `test/app.test.js` | Health returns 200 and OK; root returns JSON; unknown routes return 404 |
-| Server entrypoint | `test/unit/index.test.js` | Default port 3000, configured PORT and readiness logging; listener mocked to avoid persistent sockets |
-| Route discovery | `test/unit/appLoading.test.js` | Optional directory absent, CommonJS router export, ignored non-route files and disabled module |
+| Server entrypoint | `test/unit/index.test.js` | Connects to MongoDB before listening; default port 3000, configured PORT and readiness logging; no listener and exit code 1 when the database is unreachable |
+| Route discovery | `test/unit/appLoading.test.js` | Optional directory absent, router default export, ignored non-route files and disabled module (fixtures in `test/fixtures/routes`) |
+| Categories validation (Lab 7) | `test/unit/categoryValidation.test.js` | Valid category accepted; missing/empty name, unknown usage, non-string description and non-object body rejected; only name/usage/description kept from a body |
+| Category model (Lab 7) | `test/unit/categoryModel.test.js` | `pre('validate')` trims the name and sets `name_key`; defaults; schema errors; JSON hides `name_key`/`__v`; `.active()` and `.byUsage()` query helpers |
+| MongoDB connection (Lab 7) | `test/unit/mongo.test.js` | Connects with the URI and logs `Connected to MongoDB: <db>`; clear error without `MONGO_URI`; disconnect |
+| Categories API (Lab 7) | `test/integration/categoriesApi.test.js` | Create then list through the full app; CRUD with soft delete; `?usage=` filter; 400/404/409 (case-insensitive duplicates, malformed id); seed is idempotent; database errors return 500 |
 
 ## Coverage gate
 
@@ -38,6 +42,10 @@ Open `coverage/index.html` for the per-file HTML report. `coverage/coverage-summ
 | Lines | 80% |
 | Functions | 80% |
 | Branches | 70% |
+
+Routes are loaded with `import()` in `src/app.js` (not `require()`), so the route files and the controllers/models they import are measured by coverage.
+
+The MongoDB integration tests download a MongoDB binary the first time `mongodb-memory-server` runs; later runs use the cache.
 
 This configuration replaces the ineffective legacy `vitest` key in `package.json`. No production source is excluded from coverage. Vitest exits unsuccessfully if any file misses a threshold.
 
