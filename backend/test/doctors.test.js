@@ -41,4 +41,32 @@ describe('Doctors API', () => {
     expect(res.status).toBe(400)
     expect(res.body).toEqual({ error: 'Missing required fields' })
   })
+
+  it('PUT /api/doctors/:id should toggle a doctor to inactive and back', async () => {
+    const off = await request(app).put('/api/doctors/1').send({ active: false })
+    expect(off.status).toBe(200)
+    expect(off.body).toMatchObject({ id: 1, active: false })
+
+    const on = await request(app).put('/api/doctors/1').send({ active: true })
+    expect(on.status).toBe(200)
+    expect(on.body.active).toBe(true)
+  })
+
+  it('PUT /api/doctors/:id should return 404 for an unknown doctor', async () => {
+    const res = await request(app).put('/api/doctors/999').send({ active: false })
+    expect(res.status).toBe(404)
+    expect(res.body).toEqual({ error: 'Doctor not found' })
+  })
+
+  it('DELETE /api/doctors/:id should delete a doctor', async () => {
+    const created = await request(app)
+      .post('/api/doctors')
+      .send({ name: 'Dr. Temp', specialty: 'Radiology' })
+
+    const res = await request(app).delete(`/api/doctors/${created.body.id}`)
+    expect(res.status).toBe(204)
+
+    const again = await request(app).delete(`/api/doctors/${created.body.id}`)
+    expect(again.status).toBe(404)
+  })
 })
