@@ -1,7 +1,7 @@
 /**
  * Express app configuration.
  * Responsibilities:
- *  - Base routes (/, /health)
+ *  - Base routes (/, /api, /health)
  *  - Auto-mount all routers in src/routes/auto/*.route.js
  *  - Global error handler (consistent JSON for errors)
  */
@@ -21,6 +21,8 @@ app.use(express.json())
 
 // Simple root + health endpoints
 app.get('/', (_req, res) => res.json({ ok: true, message: 'Hello from CI/CD demo 👋' }))
+// Same greeting under /api: the React frontend calls it through the Vite proxy
+app.get('/api', (_req, res) => res.json({ ok: true, message: 'Hello from CI/CD demo 👋' }))
 app.get('/health', (_req, res) => res.status(200).send('OK'))
 
 // Auto-mount all routers placed under src/routes/auto.
