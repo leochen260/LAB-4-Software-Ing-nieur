@@ -1,4 +1,16 @@
-// Form to create a category (Pierre)
+// pages/NewCategoryPage.jsx
+import { Link, useNavigate } from "react-router-dom";
+import CategoryForm from "../components/CategoryForm";
+
 export default function NewCategoryPage() {
-  return <h2>New category</h2>
+  const navigate = useNavigate();
+
+  return (
+    <div>
+      <h2>New category</h2>
+      <Link to="/categories">Back to categories</Link>
+      {/* Après création, retour sur la liste */}
+      <CategoryForm onCreated={() => navigate("/categories")} />
+    </div>
+  );
 }
