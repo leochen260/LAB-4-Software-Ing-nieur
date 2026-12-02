@@ -7,6 +7,7 @@ The project uses Vitest 4 and Supertest. Integration tests send HTTP requests to
 Use Node.js >=20.19.0. GitHub Actions uses Node 20.
 
 ```sh
+cd backend
 npm ci
 npm run lint
 npm test
