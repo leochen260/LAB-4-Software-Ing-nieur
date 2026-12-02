@@ -1,4 +1,13 @@
-// Categories list with delete (Léo)
+// pages/CategoriesPage.jsx
+import { Link } from "react-router-dom";
+import CategoryList from "../components/CategoryList";
+
 export default function CategoriesPage() {
-  return <h2>Categories</h2>
+  return (
+    <div>
+      <h2>Categories</h2>
+      <Link to="/categories/new">+ New category</Link>
+      <CategoryList />
+    </div>
+  );
 }
