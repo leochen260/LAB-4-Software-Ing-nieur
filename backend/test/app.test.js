@@ -12,6 +12,14 @@ describe('application HTTP contracts', () => {
     expect(res.body.message.length).toBeGreaterThan(0)
   })
 
+  it('returns the greeting under /api for the frontend', async () => {
+    const res = await request(app).get('/api')
+    expect(res.status).toBe(200)
+    expect(res.headers['content-type']).toMatch(/application\/json/)
+    expect(res.body.ok).toBe(true)
+    expect(res.body.message).toEqual(expect.any(String))
+  })
+
   it('returns the health check body', async () => {
     const res = await request(app).get('/health')
     expect(res.status).toBe(200)

@@ -14,13 +14,28 @@ It demonstrates a realistic workflow: **PLAN (Jira) → CODE (Git/VS Code) → B
 
 ## Quickstart
 
+The project has two folders: `backend/` (Express API) and `frontend/` (React app made with Vite).
+
+Backend:
+
 ```bash
+cd backend
 npm ci              # Node.js >=20.19.0 (CI uses Node 20)
 cp .env.example .env # then put your MongoDB Atlas URI in MONGO_URI
 npm run seed         # optional: inserts the default categories
 npm run dev          # http://localhost:3000
 npm test -- --coverage
 ```
+
+Frontend (in a second terminal, with the backend running):
+
+```bash
+cd frontend
+npm install
+npm run dev          # http://localhost:5173
+```
+
+Vite forwards every `/api` call to `http://localhost:3000` (proxy in `frontend/vite.config.js`).
 
 On start the terminal shows:
 
@@ -132,10 +147,8 @@ If you install **GitHub for Jira**, issues will link automatically when the key 
 
 A workflow is included at `.github/workflows/ci.yml` that runs on pushes and PRs to `main`:
 
-- Install Node and deps
-- `npm run lint`
-- `npm test -- --coverage`
-- Upload `coverage/` as an artifact
+- Backend (`backend/`): install deps, `npm run lint`, `npm test -- --coverage`, upload `coverage/` as an artifact
+- Frontend (`frontend/`): install deps, `npm run lint`, `npm run build`
 
 ![CI](https://github.com/leochen260/LAB-4-Software-Ing-nieur/actions/workflows/ci.yml/badge.svg)
 
@@ -144,21 +157,26 @@ A workflow is included at `.github/workflows/ci.yml` that runs on pushes and PRs
 ## Project layout
 
 ```
-src/
-  app.js          # Express app (auto-mount + global error handler)
-  index.js        # server entry: connects to MongoDB, then listens
-  db/             # MongoDB connection (mongo.js) and seed data
-  models/         # Mongoose schemas and models
-  controllers/    # business logic called by the routes
-  routes/auto/    # students add *.route.js files here (endpoints only)
-  utils/          # small testable helpers
-scripts/
-  seed-categories.js  # npm run seed
-test/
-  *.test.js              # HTTP tests
-  integration/*.test.js  # API + MongoDB (in-memory server, no Atlas needed)
-  unit/*.test.js         # pure unit tests
-  helpers/, fixtures/    # test utilities
+frontend/
+  src/components/ # reusable React components (Header…)
+  src/pages/      # one page per route (React Router)
+  vite.config.js  # dev server + /api proxy
+backend/          # Express API
+  src/
+    app.js          # Express app (auto-mount + global error handler)
+    index.js        # server entry: connects to MongoDB, then listens
+    db/             # MongoDB connection (mongo.js) and seed data
+    models/         # Mongoose schemas and models
+    controllers/    # business logic called by the routes
+    routes/auto/    # students add *.route.js files here (endpoints only)
+    utils/          # small testable helpers
+  scripts/
+    seed-categories.js  # npm run seed
+  test/
+    *.test.js              # HTTP tests
+    integration/*.test.js  # API + MongoDB (in-memory server, no Atlas needed)
+    unit/*.test.js         # pure unit tests
+    helpers/, fixtures/    # test utilities
 ```
 
 ---
