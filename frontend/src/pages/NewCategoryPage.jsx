@@ -8,7 +8,7 @@ export default function NewCategoryPage() {
   return (
     <div>
       <h2>New category</h2>
-      <Link to="/categories">Back to categories</Link>
+      <Link to="/categories">← Back to categories</Link>
       {/* Après création, retour sur la liste */}
       <CategoryForm onCreated={() => navigate("/categories")} />
     </div>

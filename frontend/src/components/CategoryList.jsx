@@ -6,8 +6,11 @@ import PropTypes from "prop-types";
 function CategoryItem({ category, onDelete }) {
   return (
     <li>
-      <strong>{category.name}</strong> — {category.usage}{" "}
-      <button onClick={() => onDelete(category._id)}>Delete</button>
+      <div className="info">
+        <strong>{category.name}</strong> <span className="badge">{category.usage}</span>
+        {category.description && <div><small>{category.description}</small></div>}
+      </div>
+      <button className="delete" onClick={() => onDelete(category._id)}>Delete</button>
     </li>
   );
 }
@@ -54,7 +57,7 @@ export default function CategoryList() {
 
   return (
     <>
-      {error && <p style={{ color: "red" }}>Error: {error}</p>}
+      {error && <p className="error">Error: {error}</p>}
       {categories.length === 0 ? (
         <p>No categories yet.</p>
       ) : (
