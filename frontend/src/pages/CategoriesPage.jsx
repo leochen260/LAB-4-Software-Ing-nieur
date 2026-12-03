@@ -5,8 +5,10 @@ import CategoryList from "../components/CategoryList";
 export default function CategoriesPage() {
   return (
     <div>
-      <h2>Categories</h2>
-      <Link to="/categories/new">+ New category</Link>
+      <div className="page-head">
+        <h2>Categories</h2>
+        <Link to="/categories/new" className="button primary">New category</Link>
+      </div>
       <CategoryList />
     </div>
   );

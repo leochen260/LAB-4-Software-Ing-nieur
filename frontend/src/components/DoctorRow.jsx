@@ -7,12 +7,18 @@ export default function DoctorRow({ doctor, onToggleActive, onDelete }) {
 
   return (
     <li>
-      <strong>{doctor.name}</strong> — {doctor.specialty} —{' '}
-      <span style={{ color: isActive ? 'green' : 'gray' }}>
-        {isActive ? 'active' : 'inactive'}
-      </span>{' '}
-      <button onClick={() => onToggleActive(doctor)}>Toggle active</button>{' '}
-      <button onClick={() => onDelete(doctor.id)}>Delete</button>
+      <div className="info">
+        <strong>{doctor.name}</strong> <small>{doctor.specialty}</small>
+        <div>
+          <span className={isActive ? 'badge on' : 'badge off'}>
+            {isActive ? 'active' : 'inactive'}
+          </span>
+        </div>
+      </div>
+      <button onClick={() => onToggleActive(doctor)}>
+        {isActive ? 'Deactivate' : 'Activate'}
+      </button>
+      <button className="delete" onClick={() => onDelete(doctor.id)}>Delete</button>
     </li>
   )
 }

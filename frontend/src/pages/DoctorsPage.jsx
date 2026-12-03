@@ -8,10 +8,12 @@ export default function DoctorsPage() {
 
   return (
     <section>
-      <h2>Doctors</h2>
-      <button onClick={reload} disabled={loading}>Refresh</button>
+      <div className="page-head">
+        <h2>Doctors</h2>
+        <button onClick={reload} disabled={loading}>Refresh</button>
+      </div>
 
-      {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+      {error && <p className="error">Error: {error}</p>}
 
       {loading ? (
         <p>Loading doctors...</p>

@@ -49,7 +49,7 @@ export default function CategoryForm({ onCreated }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      {error && <p style={{ color: "red" }}>Error: {error}</p>}
+      {error && <p className="error">Error: {error}</p>}
 
       <div>
         <label htmlFor="category-name">Name</label>
